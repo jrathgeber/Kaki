@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kaki — Beginner Japanese writing</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">書</span>
+      <div>
+        <p class="brand-kana">かき</p>
+        <h1>Kaki</h1>
+      </div>
+    </div>
+    <p class="brand-tag">You write the Japanese. The app helps you learn.</p>
+    <nav class="nav" aria-label="Sections">
+      <button type="button" data-view="write" aria-current="page">Write</button>
+      <button type="button" data-view="drafts">Drafts <span id="draft-count"></span></button>
+      <button type="button" data-view="history">History <span id="history-count"></span></button>
+      <button type="button" data-view="saved">Saved <span id="saved-count"></span></button>
+    </nav>
+  </header>
+
+  <p id="health" class="banner" hidden></p>
+
+  <main>
+    <section id="view-write" class="write-layout">
+      <div class="sheet">
+        <div class="sheet-intro">
+          <p class="eyebrow">Beginner writing practice</p>
+          <p class="principle">Write your own message first. Nothing is rewritten unless you accept it.</p>
+        </div>
+
+        <div class="choices">
+          <fieldset>
+            <legend>What are you writing?</legend>
+            <div class="pills" id="kind-pills" role="group">
+              <button type="button" data-kind="message">Message</button>
+              <button type="button" data-kind="email">Email</button>
+              <button type="button" data-kind="social">Social post</button>
+              <button type="button" data-kind="free">Free writing</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Tone</legend>
+            <div class="pills" id="tone-pills" role="group">
+              <button type="button" data-tone="casual">Casual</button>
+              <button type="button" data-tone="polite">Polite</button>
+              <button type="button" data-tone="business">Businesslike</button>
+            </div>
+          </fieldset>
+        </div>
+        <p id="tone-hint" class="hint"></p>
+
+        <div class="toolbar" role="toolbar" aria-label="Japanese input">
+          <div class="modes" role="group" aria-label="Script">
+            <button type="button" data-script="hira" aria-pressed="true"><b>あ</b><span>Hiragana</span></button>
+            <button type="button" data-script="kata" aria-pressed="false"><b>ア</b><span>Katakana</span></button>
+            <button type="button" data-script="latin" aria-pressed="false"><b>A</b><span>Latin</span></button>
+          </div>
+          <button type="button" id="kanji-button" class="kanji-button" aria-expanded="false">
+            <b>漢</b><span>Kanji</span>
+          </button>
+          <div class="punct" aria-label="Marks">
+            <button type="button" data-insert="。">。</button>
+            <button type="button" data-insert="、">、</button>
+            <button type="button" data-insert="？">？</button>
+            <button type="button" data-insert="！">！</button>
+            <button type="button" data-insert="「">「</button>
+            <button type="button" data-insert="」">」</button>
+            <button type="button" data-insert="ー">ー</button>
+          </div>
+        </div>
+        <p id="script-status" class="script-status"></p>
+        <div id="picker" class="picker" hidden></div>
+
+        <label id="subject-wrap" class="subject-wrap" hidden>
+          <span>Subject</span>
+          <textarea id="subject" rows="1" lang="ja" placeholder="Subject, in Japanese" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+        </label>
+
+        <div class="paper">
+          <label class="sr-only" for="body">Your Japanese</label>
+          <textarea id="body" lang="ja" placeholder="Type romaji here. Try: kyou wa tomodachi to gohan o tabemasu." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+        </div>
+
+        <div class="sheet-foot">
+          <p id="save-status" class="save-status">Drafts stay on this device.</p>
+          <button type="button" id="new-writing" class="text-button">New writing</button>
+        </div>
+
+        <details class="help">
+          <summary>How to type Japanese</summary>
+          <ul>
+            <li>Use your usual keyboard. In Hiragana, <kbd>konnichiha</kbd> becomes こんにちは.</li>
+            <li>Long sounds need the extra vowel: <kbd>toukyou</kbd> → とうきょう, <kbd>ookii</kbd> → おおきい.</li>
+            <li>Double the consonant for a small っ: <kbd>gakkou</kbd> → がっこう.</li>
+            <li>Type <kbd>n'</kbd> before a vowel when you want ん: <kbd>ren'ai</kbd> → れんあい.</li>
+            <li>A final <kbd>n</kbd> becomes ん when you press space, a mark, or leave the box. <kbd>ken</kbd> then space is けん.</li>
+            <li>Particles follow the letters: <kbd>ha</kbd> → は, <kbd>wo</kbd> → を, <kbd>he</kbd> → へ. <kbd>wa</kbd> is わ and <kbd>o</kbd> is お.</li>
+            <li>Katakana does the same. <kbd>koohii</kbd> → コーヒー.</li>
+            <li>Select a word, then press Kanji, and choose the characters yourself.</li>
+            <li>Press A when you need English letters.</li>
+          </ul>
+        </details>
+
+        <div class="actions" aria-label="Feedback">
+          <button type="button" id="check" class="btn primary">Check my writing</button>
+          <button type="button" id="natural" class="btn">Make it sound more natural</button>
+          <button type="button" id="explain" class="btn">Explain this</button>
+          <button type="button" id="alternatives" class="btn">Show another way to say it</button>
+          <button type="button" id="example" class="btn ghost">Show a full example</button>
+        </div>
+        <p class="privacy">When you ask for feedback, your writing is sent to an AI service so it can reply. Kaki asks that service not to keep it for later retrieval. Drafts stay on this device. Kaki never posts or sends a message for you.</p>
+      </div>
+
+      <aside class="feedback" aria-live="polite">
+        <div class="feedback-head">
+          <h2>Feedback</h2>
+          <p>One suggestion at a time. Your draft stays put until you use a change.</p>
+        </div>
+        <div id="feedback-body"></div>
+      </aside>
+    </section>
+
+    <section id="view-drafts" class="library" hidden>
+      <div class="library-head">
+        <div>
+          <h2>Drafts</h2>
+          <p>Writing you started, saved on this device.</p>
+        </div>
+        <button type="button" id="delete-drafts" class="text-button danger">Delete all drafts</button>
+      </div>
+      <div id="draft-list" class="card-list"></div>
+    </section>
+
+    <section id="view-history" class="library" hidden>
+      <div class="library-head">
+        <div>
+          <h2>History</h2>
+          <p>Past checks, so you can look back at what you wrote.</p>
+        </div>
+        <button type="button" id="delete-history" class="text-button danger">Delete all history</button>
+      </div>
+      <div id="history-list" class="card-list"></div>
+    </section>
+
+    <section id="view-saved" class="library" hidden>
+      <div class="library-head">
+        <div>
+          <h2>Saved phrases</h2>
+          <p>Corrections you kept to review later.</p>
+        </div>
+        <button type="button" id="delete-phrases" class="text-button danger">Delete all phrases</button>
+      </div>
+      <div id="phrase-list" class="card-list"></div>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
