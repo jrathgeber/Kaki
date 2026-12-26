@@ -208,8 +208,12 @@ def friendly_error(status: int, payload: dict) -> str:
         message = error
     if status == 400 and message:
         return "The feedback service rejected the request. " + message[:180]
+    if status == 402:
+        return "The API account has no credits left. Add credits in the xAI console, then try again."
     if status == 429:
         return "The feedback service is busy. Wait a moment and try again."
+    if message:
+        return f"Feedback did not come back ({status}). {message[:180]}"
     return "Feedback did not come back. You can try again."
 
 
@@ -220,7 +224,6 @@ def request_feedback(payload: dict, key: str) -> tuple[int, dict]:
         "temperature": 0.2,
         "max_output_tokens": 4000,
         "reasoning": {"effort": "low"},
-        "search_parameters": {"mode": "off"},
         "input": build_input(payload),
         "text": {
             "format": {
