@@ -31,6 +31,25 @@
   <p id="health" class="banner" hidden></p>
 
   <main>
+    <div class="workspace">
+    <div class="rails">
+      <aside class="rail docs-rail" aria-label="Saved writing">
+        <nav id="doc-menu" class="doc-menu" aria-label="Sections">
+          <button type="button" data-view="write" aria-current="page">Write</button>
+          <button type="button" data-view="drafts">Drafts <span id="draft-count-side"></span></button>
+          <button type="button" data-view="history">Checks <span id="history-count-side"></span></button>
+          <button type="button" data-view="saved">Phrases <span id="saved-count-side"></span></button>
+        </nav>
+        <h2>Saved writing</h2>
+        <div id="doc-list" class="doc-list"></div>
+      </aside>
+      <aside class="rail day-rail" aria-label="Calendar">
+        <div id="calendar"></div>
+        <h2 id="day-heading"></h2>
+        <div id="day-list" class="day-list"></div>
+      </aside>
+    </div>
+    <div class="workspace-main">
     <section id="view-write" class="write-layout">
       <div class="sheet">
         <div class="sheet-intro">
@@ -65,6 +84,9 @@
             <button type="button" data-script="kata" aria-pressed="false"><b>ア</b><span>Katakana</span></button>
             <button type="button" data-script="latin" aria-pressed="false"><b>A</b><span>Latin</span></button>
           </div>
+          <button type="button" id="kanji-chart-button" class="kanji-chart-button" aria-pressed="false">
+            <b>漢</b><span>Kanji chart</span>
+          </button>
           <button type="button" id="kanji-button" class="kanji-button" aria-expanded="false">
             <b>漢</b><span>Kanji</span>
           </button>
@@ -111,7 +133,7 @@
             <li>Particles follow the letters: <kbd>ha</kbd> → は, <kbd>wo</kbd> → を, <kbd>he</kbd> → へ. <kbd>wa</kbd> is わ and <kbd>o</kbd> is お.</li>
             <li>Katakana does the same. <kbd>koohii</kbd> → コーヒー.</li>
             <li>Select a word, then press Kanji, and choose the characters yourself.</li>
-            <li>Or tap a kana in the chart. Useful kanji has 46 everyday characters such as 食 eat and 私 me.</li>
+            <li>The blue Kanji chart inserts one of 46 everyday characters, such as 食 eat or 私 me. The red Kanji button looks up a word you have selected.</li>
             <li>Press A when you need English letters.</li>
           </ul>
         </details>
@@ -167,6 +189,8 @@
       </div>
       <div id="phrase-list" class="card-list"></div>
     </section>
+    </div>
+    </div>
   </main>
 
   <script type="module" src="js/app.js"></script>

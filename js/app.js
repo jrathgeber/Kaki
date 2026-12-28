@@ -1,5 +1,6 @@
 import { attachEditor } from "./editor.js";
 import { analyze, compose, defaultPicks } from "./dictionary.js";
+import { dayLabel, daysWithWriting, monthGrid, monthLabel, todayKey, writingsOnDay } from "./calendar.js";
 import { HIRAGANA_ROWS, KATAKANA_ROWS, USEFUL_KANJI } from "./chart.js";
 import { convertAll } from "./romaji.js";
 import { applySuggestion, prepareSuggestions, restoreSuggestion, skipSuggestion } from "./feedback.js";
@@ -55,12 +56,16 @@ const MODE_LABEL = {
   simpler: "Simpler explanation",
 };
 
+const opened = new Date();
 const state = {
   view: "write",
   kind: "message",
   tone: "polite",
   script: "hira",
   chart: "kana",
+  viewYear: opened.getFullYear(),
+  viewMonth: opened.getMonth(),
+  selectedDay: todayKey(opened),
   draftId: null,
   createdAt: Date.now(),
   busy: false,
@@ -168,6 +173,7 @@ function syncControls() {
   $("subject-wrap").hidden = state.kind !== "email";
   $("body").placeholder = PLACEHOLDERS[state.kind];
   $("kanji-button").setAttribute("aria-expanded", String(Boolean(state.picker)));
+  $("kanji-chart-button").setAttribute("aria-pressed", String(state.chart === "kanji"));
   renderChart();
 }
 
@@ -191,9 +197,109 @@ function refreshCounts() {
   const drafts = loadDrafts();
   const history = loadHistory();
   const phrases = loadPhrases();
-  $("draft-count").textContent = drafts.length ? `(${drafts.length})` : "";
-  $("history-count").textContent = history.length ? `(${history.length})` : "";
-  $("saved-count").textContent = phrases.length ? `(${phrases.length})` : "";
+  const counts = {
+    "draft-count": drafts.length,
+    "draft-count-side": drafts.length,
+    "history-count": history.length,
+    "history-count-side": history.length,
+    "saved-count": phrases.length,
+    "saved-count-side": phrases.length,
+  };
+  for (const [id, count] of Object.entries(counts)) {
+    $(id).textContent = count ? `(${count})` : "";
+  }
+  renderDesk();
+}
+
+function openSavedDraft(draft) {
+  if (draft.id === state.draftId) {
+    showView("write");
+    bodyEditor.focus();
+    return;
+  }
+  saveDraft();
+  loadIntoEditor(draft);
+  bodyEditor.focus();
+}
+
+function renderDesk() {
+  const drafts = loadDrafts();
+  const history = loadHistory();
+  const marked = daysWithWriting(drafts, history);
+  const today = todayKey();
+  const calendar = $("calendar");
+  calendar.replaceChildren();
+  const head = node("div", { class: "cal-head" }, [
+    node("h2", {}, monthLabel(state.viewYear, state.viewMonth)),
+    node("div", { class: "cal-nav" }, [
+      node("button", { type: "button", "data-shift": "-1", "aria-label": "Previous month" }, "‹"),
+      node("button", { type: "button", "data-shift": "1", "aria-label": "Next month" }, "›"),
+    ]),
+  ]);
+  calendar.append(head);
+  if (state.selectedDay !== today) {
+    calendar.append(node("button", { type: "button", class: "cal-today", "data-today": "true" }, "Today"));
+  }
+  calendar.append(node("div", { class: "cal-week", "aria-hidden": "true" }, ["S", "M", "T", "W", "T", "F", "S"].map((letter) => node("span", {}, letter))));
+  const grid = node("div", { class: "cal-grid" });
+  for (const cell of monthGrid(state.viewYear, state.viewMonth)) {
+    const classes = ["cal-day"];
+    if (!cell.inMonth) classes.push("outside");
+    if (cell.key === today) classes.push("today");
+    if (marked.has(cell.key)) classes.push("has");
+    grid.append(node("button", {
+      type: "button",
+      class: classes.join(" "),
+      "data-day": cell.key,
+      "aria-pressed": String(cell.key === state.selectedDay),
+      "aria-label": marked.has(cell.key) ? `${dayLabel(cell.key)}, writing saved` : dayLabel(cell.key),
+    }, String(cell.day)));
+  }
+  calendar.append(grid);
+
+  $("day-heading").textContent = dayLabel(state.selectedDay);
+  const dayHost = $("day-list");
+  const items = writingsOnDay(drafts, history, state.selectedDay);
+  dayHost.replaceChildren();
+  if (!items.length) dayHost.append(emptyLibrary("Nothing saved on this day."));
+  for (const item of items) {
+    if (item.type === "draft") {
+      dayHost.append(node("button", {
+        type: "button",
+        class: `day-row${item.draft.id === state.draftId ? " is-open" : ""}`,
+        "data-draft": item.draft.id,
+      }, [
+        node("b", {}, preview(item.draft.text || item.draft.subject)),
+        node("small", {}, `${labelKind(item.draft.kind)} · ${formatWhen(item.time)}`),
+      ]));
+    } else {
+      dayHost.append(node("button", {
+        type: "button",
+        class: "day-row",
+        "data-history": item.entry.id,
+      }, [
+        node("b", {}, preview(item.entry.text)),
+        node("small", {}, `Check · ${formatWhen(item.time)}`),
+      ]));
+    }
+  }
+
+  const docHost = $("doc-list");
+  docHost.replaceChildren();
+  if (!drafts.length) {
+    docHost.append(emptyLibrary("Nothing saved yet."));
+    return;
+  }
+  for (const draft of drafts) {
+    docHost.append(node("button", {
+      type: "button",
+      class: `doc-row${draft.id === state.draftId ? " is-open" : ""}`,
+      "data-draft": draft.id,
+    }, [
+      node("b", {}, preview(draft.text || draft.subject)),
+      node("small", {}, `${labelKind(draft.kind)} · ${formatWhen(draft.updatedAt)}`),
+    ]));
+  }
 }
 
 function loadIntoEditor(record, { newId = false, feedback = null } = {}) {
@@ -388,48 +494,35 @@ function insertMark(mark) {
 }
 
 function renderChart() {
-  const kanaMode = state.script === "kata" ? "kata" : state.script === "hira" ? "hira" : "";
-  const showingKanji = state.chart === "kanji" || !kanaMode;
-  const summary = showingKanji
+  const host = $("script-chart");
+  const showingKanji = state.chart === "kanji";
+  if (state.script === "latin" && !showingKanji) {
+    host.hidden = true;
+    $("script-chart-body").replaceChildren();
+    return;
+  }
+  host.hidden = false;
+  host.open = true;
+  const kanaMode = state.script === "kata" ? "kata" : "hira";
+  $("script-chart-summary").textContent = showingKanji
     ? "46 useful kanji"
     : kanaMode === "kata" ? "46 katakana" : "46 hiragana";
-  $("script-chart-summary").textContent = summary;
 
   const body = $("script-chart-body");
   body.replaceChildren();
-  const switcher = node("div", { class: "chart-switch", role: "group", "aria-label": "Character chart" }, [
-    node("button", {
-      type: "button",
-      "data-chart": "kana",
-      "aria-pressed": String(!showingKanji),
-      disabled: !kanaMode,
-    }, kanaMode === "kata" ? "Katakana" : "Hiragana"),
-    node("button", {
-      type: "button",
-      "data-chart": "kanji",
-      "aria-pressed": String(showingKanji),
-    }, "Useful kanji"),
-  ]);
-  body.append(switcher);
 
   if (!showingKanji) {
     body.append(node("p", { class: "chart-note" }, "Tap a kana to put it in your writing."));
     const grid = node("div", { class: "kana-grid" });
     for (const cell of (kanaMode === "kata" ? KATAKANA_ROWS : HIRAGANA_ROWS).flat()) {
-      if (!cell) {
-        grid.append(node("span", { "aria-hidden": "true" }));
-        continue;
-      }
+      if (!cell) continue;
       grid.append(node("button", { type: "button", "data-insert": cell, "aria-label": cell }, cell));
     }
     body.append(grid);
     return;
   }
 
-  const note = !kanaMode
-    ? "Latin types English letters. These kanji still drop into the writing."
-    : "Tap a kanji to put it in your writing. 君 is a casual you. Polite writing uses あなた.";
-  body.append(node("p", { class: "chart-note" }, note));
+  body.append(node("p", { class: "chart-note" }, "Tap a kanji to put it in your writing. 君 is a casual you. Polite writing uses あなた."));
   for (const group of USEFUL_KANJI) {
     const grid = node("div", { class: "kanji-grid" });
     for (const [char, gloss] of group.items) {
@@ -873,9 +966,60 @@ function openHistory(entry) {
 }
 
 function bind() {
-  document.querySelector(".nav").addEventListener("click", (event) => {
-    const button = event.target.closest("[data-view]");
-    if (button) showView(button.dataset.view);
+  for (const menu of [document.querySelector(".nav"), $("doc-menu")]) {
+    menu.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-view]");
+      if (button) showView(button.dataset.view);
+    });
+  }
+
+  $("calendar").addEventListener("click", (event) => {
+    const shift = event.target.closest("[data-shift]");
+    if (shift) {
+      const date = new Date(state.viewYear, state.viewMonth + Number(shift.dataset.shift), 1);
+      state.viewYear = date.getFullYear();
+      state.viewMonth = date.getMonth();
+      renderDesk();
+      return;
+    }
+    if (event.target.closest("[data-today]")) {
+      const now = new Date();
+      state.viewYear = now.getFullYear();
+      state.viewMonth = now.getMonth();
+      state.selectedDay = todayKey(now);
+      renderDesk();
+      return;
+    }
+    const day = event.target.closest("[data-day]");
+    if (!day) return;
+    state.selectedDay = day.dataset.day;
+    const [year, month] = state.selectedDay.split("-").map(Number);
+    state.viewYear = year;
+    state.viewMonth = month - 1;
+    renderDesk();
+  });
+
+  function draftFrom(event) {
+    const button = event.target.closest("[data-draft]");
+    if (!button) return null;
+    return loadDrafts().find((item) => item.id === button.dataset.draft) || null;
+  }
+
+  $("doc-list").addEventListener("click", (event) => {
+    const draft = draftFrom(event);
+    if (draft) openSavedDraft(draft);
+  });
+
+  $("day-list").addEventListener("click", (event) => {
+    const draft = draftFrom(event);
+    if (draft) {
+      openSavedDraft(draft);
+      return;
+    }
+    const button = event.target.closest("[data-history]");
+    if (!button) return;
+    const entry = loadHistory().find((item) => item.id === button.dataset.history);
+    if (entry) openHistory(entry);
   });
 
   $("kind-pills").addEventListener("click", (event) => {
@@ -896,35 +1040,35 @@ function bind() {
 
   document.querySelector(".modes").addEventListener("click", (event) => {
     const button = event.target.closest("[data-script]");
-    if (!button || button.dataset.script === state.script) return;
+    if (!button) return;
     const next = button.dataset.script;
-    bodyEditor.prepareScript(state.script, next);
-    subjectEditor.prepareScript(state.script, next);
-    state.script = next;
-    if (next === "hira" || next === "kata") state.chart = "kana";
+    if (next !== state.script) {
+      bodyEditor.prepareScript(state.script, next);
+      subjectEditor.prepareScript(state.script, next);
+      state.script = next;
+    }
+    state.chart = "kana";
     syncControls();
     scheduleSave();
     editorByName(activeName).focus();
   });
 
+  $("kanji-chart-button").addEventListener("click", () => {
+    state.chart = state.chart === "kanji" ? "kana" : "kanji";
+    syncControls();
+  });
   $("kanji-button").addEventListener("click", openPicker);
   document.querySelector(".punct").addEventListener("click", (event) => {
     const button = event.target.closest("[data-insert]");
     if (button) insertMark(button.dataset.insert);
   });
   $("script-chart").addEventListener("click", (event) => {
-    const chartButton = event.target.closest("[data-chart]");
-    if (chartButton && !chartButton.disabled) {
-      state.chart = chartButton.dataset.chart;
-      renderChart();
-      return;
-    }
     const insert = event.target.closest("[data-insert]");
     if (insert) insertMark(insert.dataset.insert);
   });
 
   // Keep the writing caret and selection when using the script toolbar or kanji list.
-  for (const selector of [".toolbar", "#picker", "#script-chart"]) {
+  for (const selector of [".toolbar", "#picker", "#script-chart", ".rails"]) {
     document.querySelector(selector).addEventListener("mousedown", (event) => {
       if (event.target.closest("button")) event.preventDefault();
     });
