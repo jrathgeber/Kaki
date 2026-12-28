@@ -1,5 +1,6 @@
 import { attachEditor } from "./editor.js";
 import { analyze, compose, defaultPicks } from "./dictionary.js";
+import { HIRAGANA_ROWS, KATAKANA_ROWS, USEFUL_KANJI } from "./chart.js";
 import { convertAll } from "./romaji.js";
 import { applySuggestion, prepareSuggestions, restoreSuggestion, skipSuggestion } from "./feedback.js";
 import {
@@ -59,6 +60,7 @@ const state = {
   kind: "message",
   tone: "polite",
   script: "hira",
+  chart: "kana",
   draftId: null,
   createdAt: Date.now(),
   busy: false,
@@ -166,6 +168,7 @@ function syncControls() {
   $("subject-wrap").hidden = state.kind !== "email";
   $("body").placeholder = PLACEHOLDERS[state.kind];
   $("kanji-button").setAttribute("aria-expanded", String(Boolean(state.picker)));
+  renderChart();
 }
 
 function showView(view) {
@@ -382,6 +385,70 @@ function applyKanjiText(text) {
 function insertMark(mark) {
   editorByName(activeName).insertText(mark, true);
   editorByName(activeName).focus();
+}
+
+function renderChart() {
+  const kanaMode = state.script === "kata" ? "kata" : state.script === "hira" ? "hira" : "";
+  const showingKanji = state.chart === "kanji" || !kanaMode;
+  const summary = showingKanji
+    ? "46 useful kanji"
+    : kanaMode === "kata" ? "46 katakana" : "46 hiragana";
+  $("script-chart-summary").textContent = summary;
+
+  const body = $("script-chart-body");
+  body.replaceChildren();
+  const switcher = node("div", { class: "chart-switch", role: "group", "aria-label": "Character chart" }, [
+    node("button", {
+      type: "button",
+      "data-chart": "kana",
+      "aria-pressed": String(!showingKanji),
+      disabled: !kanaMode,
+    }, kanaMode === "kata" ? "Katakana" : "Hiragana"),
+    node("button", {
+      type: "button",
+      "data-chart": "kanji",
+      "aria-pressed": String(showingKanji),
+    }, "Useful kanji"),
+  ]);
+  body.append(switcher);
+
+  if (!showingKanji) {
+    body.append(node("p", { class: "chart-note" }, "Tap a kana to put it in your writing."));
+    const grid = node("div", { class: "kana-grid" });
+    for (const cell of (kanaMode === "kata" ? KATAKANA_ROWS : HIRAGANA_ROWS).flat()) {
+      if (!cell) {
+        grid.append(node("span", { "aria-hidden": "true" }));
+        continue;
+      }
+      grid.append(node("button", { type: "button", "data-insert": cell, "aria-label": cell }, cell));
+    }
+    body.append(grid);
+    return;
+  }
+
+  const note = !kanaMode
+    ? "Latin types English letters. These kanji still drop into the writing."
+    : "Tap a kanji to put it in your writing. 君 is a casual you. Polite writing uses あなた.";
+  body.append(node("p", { class: "chart-note" }, note));
+  for (const group of USEFUL_KANJI) {
+    const grid = node("div", { class: "kanji-grid" });
+    for (const [char, gloss] of group.items) {
+      const button = node("button", {
+        type: "button",
+        "data-insert": char,
+        "aria-label": `${char}, ${gloss}`,
+        title: gloss,
+      }, [
+        node("b", {}, char),
+        node("small", {}, gloss),
+      ]);
+      grid.append(button);
+    }
+    body.append(node("section", { class: "kanji-group" }, [
+      node("h3", {}, group.label),
+      grid,
+    ]));
+  }
 }
 
 async function checkHealth() {
@@ -834,6 +901,7 @@ function bind() {
     bodyEditor.prepareScript(state.script, next);
     subjectEditor.prepareScript(state.script, next);
     state.script = next;
+    if (next === "hira" || next === "kata") state.chart = "kana";
     syncControls();
     scheduleSave();
     editorByName(activeName).focus();
@@ -844,9 +912,19 @@ function bind() {
     const button = event.target.closest("[data-insert]");
     if (button) insertMark(button.dataset.insert);
   });
+  $("script-chart").addEventListener("click", (event) => {
+    const chartButton = event.target.closest("[data-chart]");
+    if (chartButton && !chartButton.disabled) {
+      state.chart = chartButton.dataset.chart;
+      renderChart();
+      return;
+    }
+    const insert = event.target.closest("[data-insert]");
+    if (insert) insertMark(insert.dataset.insert);
+  });
 
   // Keep the writing caret and selection when using the script toolbar or kanji list.
-  for (const selector of [".toolbar", "#picker"]) {
+  for (const selector of [".toolbar", "#picker", "#script-chart"]) {
     document.querySelector(selector).addEventListener("mousedown", (event) => {
       if (event.target.closest("button")) event.preventDefault();
     });
