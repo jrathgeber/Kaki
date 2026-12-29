@@ -284,9 +284,9 @@ legend {
   font-size: 13px;
 }
 
-.pills, .modes, .punct { display: flex; flex-wrap: wrap; gap: 6px; }
+.pills, .modes { display: flex; flex-wrap: wrap; gap: 6px; }
 
-.pills button, .modes button, .punct button, .kanji-button, .kanji-chart-button {
+.pills button, .modes button, .kanji-button, .kanji-chart-button, .punct-chart-button, .particle-chart-button {
   border: 1px solid var(--line);
   background: #fff;
   border-radius: 999px;
@@ -315,7 +315,7 @@ legend {
   padding-top: 4px;
 }
 
-.modes button, .kanji-button, .kanji-chart-button {
+.modes button, .kanji-button, .kanji-chart-button, .punct-chart-button, .particle-chart-button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -323,13 +323,13 @@ legend {
   min-height: 44px;
 }
 
-.modes button b, .kanji-button b, .kanji-chart-button b {
+.modes button b, .kanji-button b, .kanji-chart-button b, .punct-chart-button b, .particle-chart-button b {
   font-family: var(--jp);
   font-size: 18px;
   font-weight: 600;
 }
 
-.modes button span, .kanji-button span, .kanji-chart-button span { font-size: 13px; }
+.modes button span, .kanji-button span, .kanji-chart-button span, .punct-chart-button span, .particle-chart-button span { font-size: 13px; }
 
 .modes button[aria-pressed="true"] {
   background: var(--indigo);
@@ -357,12 +357,24 @@ legend {
   color: #fffdf8;
 }
 
-.punct button {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 8px;
-  font-family: var(--jp);
-  font-size: 18px;
+.punct-chart-button {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.punct-chart-button[aria-pressed="true"] {
+  background: var(--gold);
+  color: #fffdf8;
+}
+
+.particle-chart-button {
+  border-color: var(--moss);
+  color: var(--moss);
+}
+
+.particle-chart-button[aria-pressed="true"] {
+  background: var(--moss);
+  color: #fffdf8;
 }
 
 .script-chart {
@@ -413,7 +425,8 @@ legend {
 }
 
 .kana-grid button,
-.kanji-grid button {
+.kanji-grid button,
+.mark-grid button {
   min-height: 42px;
   border: 1px solid var(--line);
   background: #fbf7f0;
@@ -423,7 +436,8 @@ legend {
 }
 
 .kana-grid button:hover,
-.kanji-grid button:hover {
+.kanji-grid button:hover,
+.mark-grid button:hover {
   border-color: var(--indigo);
   background: var(--indigo-soft);
 }
@@ -446,7 +460,8 @@ legend {
   gap: 6px;
 }
 
-.kanji-grid button {
+.kanji-grid button,
+.mark-grid button {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -456,12 +471,20 @@ legend {
   line-height: 1.1;
 }
 
-.kanji-grid b { font-size: 20px; font-weight: 600; }
+.kanji-grid b,
+.mark-grid b { font-size: 20px; font-weight: 600; }
 
-.kanji-grid small {
+.kanji-grid small,
+.mark-grid small {
   font-family: var(--sans);
   font-size: 11px;
   color: var(--soft);
+}
+
+.mark-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 6px;
 }
 
 .script-status { margin: 8px 0 0; font-family: var(--jp); font-size: 14px; }

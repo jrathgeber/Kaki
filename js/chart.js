@@ -27,6 +27,59 @@ export const KATAKANA_ROWS = [
   ["ン", null, null, null, null],
 ];
 
+export const PUNCTUATION = [
+  ["。", "period"],
+  ["、", "comma"],
+  ["？", "question"],
+  ["！", "exclamation"],
+  ["「", "quote"],
+  ["」", "end quote"],
+  ["ー", "long sound"],
+  ["・", "dot"],
+  ["…", "dots"],
+  ["〜", "wave"],
+  ["（", "open"],
+  ["）", "close"],
+];
+
+/** Main beginner particles. The gloss starts with the sound, then the job. */
+export const PARTICLES = [
+  {
+    label: "In the sentence",
+    items: [
+      ["は", "wa · topic"],
+      ["が", "ga · subject"],
+      ["を", "wo · object"],
+      ["に", "ni · to, at"],
+      ["へ", "e · toward"],
+      ["で", "de · at, by"],
+      ["と", "to · and, with"],
+      ["も", "mo · also"],
+      ["の", "no · of"],
+      ["や", "ya · and, list"],
+    ],
+  },
+  {
+    label: "At the end",
+    items: [
+      ["か", "ka · question"],
+      ["よ", "yo · emphasis"],
+      ["ね", "ne · right?"],
+    ],
+  },
+  {
+    label: "Range and reason",
+    items: [
+      ["から", "kara · from"],
+      ["まで", "made · until"],
+      ["より", "yori · than"],
+      ["ので", "node · because"],
+      ["けど", "kedo · but"],
+      ["だけ", "dake · only"],
+    ],
+  },
+];
+
 /** Beginner kanji for everyday messages. The gloss is the job of that character. */
 export const USEFUL_KANJI = [
   {

@@ -1,7 +1,7 @@
 import { attachEditor } from "./editor.js";
 import { analyze, compose, defaultPicks } from "./dictionary.js";
 import { dayLabel, daysWithWriting, monthGrid, monthLabel, todayKey, writingsOnDay } from "./calendar.js";
-import { HIRAGANA_ROWS, KATAKANA_ROWS, USEFUL_KANJI } from "./chart.js";
+import { HIRAGANA_ROWS, KATAKANA_ROWS, PARTICLES, PUNCTUATION, USEFUL_KANJI } from "./chart.js";
 import { convertAll } from "./romaji.js";
 import { applySuggestion, prepareSuggestions, restoreSuggestion, skipSuggestion } from "./feedback.js";
 import {
@@ -174,6 +174,8 @@ function syncControls() {
   $("body").placeholder = PLACEHOLDERS[state.kind];
   $("kanji-button").setAttribute("aria-expanded", String(Boolean(state.picker)));
   $("kanji-chart-button").setAttribute("aria-pressed", String(state.chart === "kanji"));
+  $("punct-chart-button").setAttribute("aria-pressed", String(state.chart === "punct"));
+  $("particle-chart-button").setAttribute("aria-pressed", String(state.chart === "particles"));
   renderChart();
 }
 
@@ -493,10 +495,40 @@ function insertMark(mark) {
   editorByName(activeName).focus();
 }
 
+function toggleChart(name) {
+  state.chart = state.chart === name ? "kana" : name;
+  syncControls();
+}
+
+function markButton(char, gloss) {
+  return node("button", {
+    type: "button",
+    "data-insert": char,
+    "aria-label": `${char}, ${gloss}`,
+    title: gloss,
+  }, [
+    node("b", {}, char),
+    node("small", {}, gloss),
+  ]);
+}
+
+function renderMarkGroups(groups, note) {
+  const body = $("script-chart-body");
+  body.append(node("p", { class: "chart-note" }, note));
+  for (const group of groups) {
+    const grid = node("div", { class: group.wide ? "mark-grid" : "kanji-grid" });
+    for (const [char, gloss] of group.items) grid.append(markButton(char, gloss));
+    body.append(node("section", { class: "kanji-group" }, [
+      group.label ? node("h3", {}, group.label) : null,
+      grid,
+    ]));
+  }
+}
+
 function renderChart() {
   const host = $("script-chart");
-  const showingKanji = state.chart === "kanji";
-  if (state.script === "latin" && !showingKanji) {
+  const panel = state.chart;
+  if (state.script === "latin" && panel === "kana") {
     host.hidden = true;
     $("script-chart-body").replaceChildren();
     return;
@@ -504,44 +536,46 @@ function renderChart() {
   host.hidden = false;
   host.open = true;
   const kanaMode = state.script === "kata" ? "kata" : "hira";
-  $("script-chart-summary").textContent = showingKanji
-    ? "46 useful kanji"
-    : kanaMode === "kata" ? "46 katakana" : "46 hiragana";
+  const titles = {
+    kanji: "46 useful kanji",
+    punct: "Punctuation",
+    particles: "Particles",
+  };
+  $("script-chart-summary").textContent = titles[panel]
+    || (kanaMode === "kata" ? "46 katakana" : "46 hiragana");
 
   const body = $("script-chart-body");
   body.replaceChildren();
 
-  if (!showingKanji) {
-    body.append(node("p", { class: "chart-note" }, "Tap a kana to put it in your writing."));
-    const grid = node("div", { class: "kana-grid" });
-    for (const cell of (kanaMode === "kata" ? KATAKANA_ROWS : HIRAGANA_ROWS).flat()) {
-      if (!cell) continue;
-      grid.append(node("button", { type: "button", "data-insert": cell, "aria-label": cell }, cell));
-    }
-    body.append(grid);
+  if (panel === "punct") {
+    renderMarkGroups(
+      [{ items: PUNCTUATION, wide: true }],
+      "Tap a mark to put it in your writing.",
+    );
+    return;
+  }
+  if (panel === "particles") {
+    renderMarkGroups(
+      PARTICLES.map((group) => ({ ...group, wide: true })),
+      "Tap a particle to insert it. は is said wa and typed ha. を is typed wo. へ is said e and typed he.",
+    );
+    return;
+  }
+  if (panel === "kanji") {
+    renderMarkGroups(
+      USEFUL_KANJI,
+      "Tap a kanji to put it in your writing. 君 is a casual you. Polite writing uses あなた.",
+    );
     return;
   }
 
-  body.append(node("p", { class: "chart-note" }, "Tap a kanji to put it in your writing. 君 is a casual you. Polite writing uses あなた."));
-  for (const group of USEFUL_KANJI) {
-    const grid = node("div", { class: "kanji-grid" });
-    for (const [char, gloss] of group.items) {
-      const button = node("button", {
-        type: "button",
-        "data-insert": char,
-        "aria-label": `${char}, ${gloss}`,
-        title: gloss,
-      }, [
-        node("b", {}, char),
-        node("small", {}, gloss),
-      ]);
-      grid.append(button);
-    }
-    body.append(node("section", { class: "kanji-group" }, [
-      node("h3", {}, group.label),
-      grid,
-    ]));
+  body.append(node("p", { class: "chart-note" }, "Tap a kana to put it in your writing."));
+  const grid = node("div", { class: "kana-grid" });
+  for (const cell of (kanaMode === "kata" ? KATAKANA_ROWS : HIRAGANA_ROWS).flat()) {
+    if (!cell) continue;
+    grid.append(node("button", { type: "button", "data-insert": cell, "aria-label": cell }, cell));
   }
+  body.append(grid);
 }
 
 async function checkHealth() {
@@ -1053,15 +1087,10 @@ function bind() {
     editorByName(activeName).focus();
   });
 
-  $("kanji-chart-button").addEventListener("click", () => {
-    state.chart = state.chart === "kanji" ? "kana" : "kanji";
-    syncControls();
-  });
+  $("kanji-chart-button").addEventListener("click", () => toggleChart("kanji"));
+  $("punct-chart-button").addEventListener("click", () => toggleChart("punct"));
+  $("particle-chart-button").addEventListener("click", () => toggleChart("particles"));
   $("kanji-button").addEventListener("click", openPicker);
-  document.querySelector(".punct").addEventListener("click", (event) => {
-    const button = event.target.closest("[data-insert]");
-    if (button) insertMark(button.dataset.insert);
-  });
   $("script-chart").addEventListener("click", (event) => {
     const insert = event.target.closest("[data-insert]");
     if (insert) insertMark(insert.dataset.insert);

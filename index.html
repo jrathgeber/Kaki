@@ -90,15 +90,12 @@
           <button type="button" id="kanji-button" class="kanji-button" aria-expanded="false">
             <b>漢</b><span>Kanji</span>
           </button>
-          <div class="punct" aria-label="Marks">
-            <button type="button" data-insert="。">。</button>
-            <button type="button" data-insert="、">、</button>
-            <button type="button" data-insert="？">？</button>
-            <button type="button" data-insert="！">！</button>
-            <button type="button" data-insert="「">「</button>
-            <button type="button" data-insert="」">」</button>
-            <button type="button" data-insert="ー">ー</button>
-          </div>
+          <button type="button" id="punct-chart-button" class="punct-chart-button" aria-pressed="false">
+            <b>。</b><span>Punctuation</span>
+          </button>
+          <button type="button" id="particle-chart-button" class="particle-chart-button" aria-pressed="false">
+            <b>は</b><span>Particles</span>
+          </button>
         </div>
         <details id="script-chart" class="script-chart" open>
           <summary id="script-chart-summary">46 hiragana</summary>
@@ -134,6 +131,7 @@
             <li>Katakana does the same. <kbd>koohii</kbd> → コーヒー.</li>
             <li>Select a word, then press Kanji, and choose the characters yourself.</li>
             <li>The blue Kanji chart inserts one of 46 everyday characters, such as 食 eat or 私 me. The red Kanji button looks up a word you have selected.</li>
+            <li>Punctuation opens the marks. Particles opens は wa, と to, and the other main particles. Tap one to insert it.</li>
             <li>Press A when you need English letters.</li>
           </ul>
         </details>

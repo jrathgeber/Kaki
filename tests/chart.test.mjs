@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { HIRAGANA_ROWS, KATAKANA_ROWS, USEFUL_KANJI, kanaList } from "../js/chart.js";
+import { HIRAGANA_ROWS, KATAKANA_ROWS, PARTICLES, PUNCTUATION, USEFUL_KANJI, kanaList } from "../js/chart.js";
 
 test("the kana charts are the 46 basic characters", () => {
   const hira = kanaList(HIRAGANA_ROWS);
@@ -27,4 +27,15 @@ test("useful kanji are 46 everyday characters with a gloss", () => {
   assert.equal(gloss["食"], "eat");
   assert.equal(gloss["飲"], "drink");
   assert.equal(gloss["好"], "like");
+});
+
+test("punctuation and the main particles are available to insert", () => {
+  const marks = PUNCTUATION.map(([mark]) => mark);
+  assert.ok(marks.includes("。") && marks.includes("、") && marks.includes("？"));
+  const particles = Object.fromEntries(PARTICLES.flatMap((group) => group.items));
+  assert.equal(particles["は"], "wa · topic");
+  assert.equal(particles["を"], "wo · object");
+  assert.equal(particles["と"], "to · and, with");
+  assert.equal(particles["が"], "ga · subject");
+  assert.equal(particles["も"], "mo · also");
 });
