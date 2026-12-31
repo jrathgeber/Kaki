@@ -1,7 +1,7 @@
 import { attachEditor } from "./editor.js";
 import { analyze, compose, defaultPicks } from "./dictionary.js";
 import { dayLabel, daysWithWriting, monthGrid, monthLabel, todayKey, writingsOnDay } from "./calendar.js";
-import { HIRAGANA_ROWS, KATAKANA_ROWS, PARTICLES, PUNCTUATION, USEFUL_KANJI } from "./chart.js";
+import { HIRAGANA_ROWS, KATAKANA_ROWS, PARTICLES, PUNCTUATION, QUESTION_WORDS, USEFUL_KANJI } from "./chart.js";
 import { convertAll } from "./romaji.js";
 import { applySuggestion, prepareSuggestions, restoreSuggestion, skipSuggestion } from "./feedback.js";
 import {
@@ -176,6 +176,7 @@ function syncControls() {
   $("kanji-chart-button").setAttribute("aria-pressed", String(state.chart === "kanji"));
   $("punct-chart-button").setAttribute("aria-pressed", String(state.chart === "punct"));
   $("particle-chart-button").setAttribute("aria-pressed", String(state.chart === "particles"));
+  $("question-chart-button").setAttribute("aria-pressed", String(state.chart === "questions"));
   renderChart();
 }
 
@@ -540,6 +541,7 @@ function renderChart() {
     kanji: "46 useful kanji",
     punct: "Punctuation",
     particles: "Particles",
+    questions: "Question words",
   };
   $("script-chart-summary").textContent = titles[panel]
     || (kanaMode === "kata" ? "46 katakana" : "46 hiragana");
@@ -558,6 +560,13 @@ function renderChart() {
     renderMarkGroups(
       PARTICLES.map((group) => ({ ...group, wide: true })),
       "Tap a particle to insert it. は is said wa and typed ha. を is typed wo. へ is said e and typed he.",
+    );
+    return;
+  }
+  if (panel === "questions") {
+    renderMarkGroups(
+      QUESTION_WORDS.map((group) => ({ ...group, wide: true })),
+      "Tap a word to put it in your writing. 何 is said nani, and nan in 何時 nanji, what time. どなた is a polite who. いかが is a polite how.",
     );
     return;
   }
@@ -1090,6 +1099,7 @@ function bind() {
   $("kanji-chart-button").addEventListener("click", () => toggleChart("kanji"));
   $("punct-chart-button").addEventListener("click", () => toggleChart("punct"));
   $("particle-chart-button").addEventListener("click", () => toggleChart("particles"));
+  $("question-chart-button").addEventListener("click", () => toggleChart("questions"));
   $("kanji-button").addEventListener("click", openPicker);
   $("script-chart").addEventListener("click", (event) => {
     const insert = event.target.closest("[data-insert]");

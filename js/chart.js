@@ -80,6 +80,60 @@ export const PARTICLES = [
   },
 ];
 
+/** Question words for beginner messages. The gloss is the reading, then the meaning. */
+export const QUESTION_WORDS = [
+  {
+    label: "The usual ones",
+    items: [
+      ["何", "nani / nan · what"],
+      ["誰", "dare · who"],
+      ["どこ", "doko · where"],
+      ["いつ", "itsu · when"],
+      ["どう", "dou · how"],
+      ["どうして", "doushite · why"],
+    ],
+  },
+  {
+    label: "Which and what kind",
+    items: [
+      ["どれ", "dore · which one"],
+      ["どの", "dono · which"],
+      ["どんな", "donna · what kind"],
+      ["どちら", "dochira · which, where"],
+      ["どっち", "docchi · which, casual"],
+    ],
+  },
+  {
+    label: "How many and what time",
+    items: [
+      ["いくら", "ikura · how much money"],
+      ["いくつ", "ikutsu · how many"],
+      ["どのくらい", "donokurai · how long, how much"],
+      ["何人", "nannin · how many people"],
+      ["何時", "nanji · what time"],
+      ["何日", "nannichi · what date"],
+      ["何曜日", "nanyoubi · what weekday"],
+      ["何月", "nangatsu · what month"],
+      ["何年", "nannen · what year"],
+    ],
+  },
+  {
+    label: "Polite and a step further",
+    items: [
+      ["どなた", "donata · who, polite"],
+      ["いかが", "ikaga · how, polite"],
+      ["なぜ", "naze · why"],
+      ["なんで", "nande · why, casual"],
+      ["どうやって", "douyatte · how, method"],
+      ["どこから", "doko kara · from where"],
+      ["いつから", "itsu kara · since when"],
+      ["いつまで", "itsu made · until when"],
+      ["誰と", "dare to · with whom"],
+      ["誰の", "dare no · whose"],
+    ],
+  },
+];
+
 /** Beginner kanji for everyday messages. The gloss is the job of that character. */
 export const USEFUL_KANJI = [
   {
