@@ -587,7 +587,7 @@ async function checkHealth() {
     state.feedbackReady = Boolean(data.feedback);
     if (!state.feedbackReady) {
       banner.hidden = false;
-      banner.textContent = "Writing and kanji work now. Feedback needs an API key: put XAI_API_KEY in a .env file next to server.py, then restart.";
+      banner.textContent = "Writing and kanji work now. Feedback needs an API key named XAI_API_KEY. On this computer, put it in the .env file and restart. On Vercel, add it in the project environment variables and redeploy.";
     } else banner.hidden = true;
   } catch {
     state.serverOk = false;

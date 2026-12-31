@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "functions": {
+    "api/feedback.py": {
+      "maxDuration": 90,
+      "includeFiles": "feedback_api.py",
+      "excludeFiles": "{.env,.env.*,tests/**,__pycache__/**,**/*.pyc}"
+    },
+    "api/health.py": {
+      "maxDuration": 10,
+      "includeFiles": "feedback_api.py",
+      "excludeFiles": "{.env,.env.*,tests/**,__pycache__/**,**/*.pyc}"
+    }
+  }
+}
