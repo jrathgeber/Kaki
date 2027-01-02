@@ -79,26 +79,39 @@
         <p id="tone-hint" class="hint"></p>
 
         <div class="toolbar" role="toolbar" aria-label="Japanese input">
-          <div class="modes" role="group" aria-label="Script">
-            <button type="button" data-script="hira" aria-pressed="true"><b>あ</b><span>Hiragana</span></button>
-            <button type="button" data-script="kata" aria-pressed="false"><b>ア</b><span>Katakana</span></button>
-            <button type="button" data-script="latin" aria-pressed="false"><b>A</b><span>Latin</span></button>
+          <div class="toolbar-row">
+            <div class="modes" role="group" aria-label="Script">
+              <button type="button" data-script="hira" aria-pressed="true"><b>あ</b><span>Hiragana</span></button>
+              <button type="button" data-script="kata" aria-pressed="false"><b>ア</b><span>Katakana</span></button>
+              <button type="button" data-script="latin" aria-pressed="false"><b>A</b><span>Latin</span></button>
+            </div>
+            <button type="button" id="kanji-chart-button" class="kanji-chart-button" aria-pressed="false">
+              <b>漢</b><span>Kanji chart</span>
+            </button>
+            <button type="button" id="kanji-button" class="kanji-button" aria-expanded="false">
+              <b>漢</b><span>Kanji change</span>
+            </button>
           </div>
-          <button type="button" id="kanji-chart-button" class="kanji-chart-button" aria-pressed="false">
-            <b>漢</b><span>Kanji chart</span>
-          </button>
-          <button type="button" id="kanji-button" class="kanji-button" aria-expanded="false">
-            <b>漢</b><span>Kanji</span>
-          </button>
-          <button type="button" id="punct-chart-button" class="punct-chart-button" aria-pressed="false">
-            <b>。</b><span>Punctuation</span>
-          </button>
-          <button type="button" id="particle-chart-button" class="particle-chart-button" aria-pressed="false">
-            <b>は</b><span>Particles</span>
-          </button>
-          <button type="button" id="question-chart-button" class="question-chart-button" aria-pressed="false">
-            <b>何</b><span>Questions</span>
-          </button>
+          <div class="toolbar-row">
+            <button type="button" id="pronoun-chart-button" class="pronoun-chart-button" aria-pressed="false">
+              <b>私</b><span>Pronouns</span>
+            </button>
+            <button type="button" id="date-chart-button" class="date-chart-button" aria-pressed="false">
+              <b>今日</b><span>Dates</span>
+            </button>
+            <button type="button" id="particle-chart-button" class="particle-chart-button" aria-pressed="false">
+              <b>は</b><span>Particles</span>
+            </button>
+            <button type="button" id="question-chart-button" class="question-chart-button" aria-pressed="false">
+              <b>何</b><span>Questions</span>
+            </button>
+            <button type="button" id="adjective-chart-button" class="adjective-chart-button" aria-pressed="false">
+              <b>い</b><span>Adjectives</span>
+            </button>
+            <button type="button" id="punct-chart-button" class="punct-chart-button" aria-pressed="false">
+              <b>。</b><span>Punctuation</span>
+            </button>
+          </div>
         </div>
         <details id="script-chart" class="script-chart" open>
           <summary id="script-chart-summary">46 hiragana</summary>
@@ -132,10 +145,13 @@
             <li>A final <kbd>n</kbd> becomes ん when you press space, a mark, or leave the box. <kbd>ken</kbd> then space is けん.</li>
             <li>Particles follow the letters: <kbd>ha</kbd> → は, <kbd>wo</kbd> → を, <kbd>he</kbd> → へ. <kbd>wa</kbd> is わ and <kbd>o</kbd> is お.</li>
             <li>Katakana does the same. <kbd>koohii</kbd> → コーヒー.</li>
-            <li>Select a word, then press Kanji, and choose the characters yourself.</li>
-            <li>The blue Kanji chart inserts one of 46 everyday characters, such as 食 eat or 私 me. The red Kanji button looks up a word you have selected.</li>
-            <li>Punctuation opens the marks. Particles opens は wa, と to, and the other main particles. Tap one to insert it.</li>
+            <li>Select a word, then press Kanji change, and choose the characters yourself.</li>
+            <li>The blue Kanji chart inserts one of 46 everyday characters, such as 食 eat or 私 me. The red Kanji change button looks up a word you have selected.</li>
+            <li>Pronouns opens 私 watashi, わたくし watakushi, and the other words for people. Tap one to insert it.</li>
+            <li>Dates opens 今日 today, 明日 tomorrow, 昨日 yesterday, the weekdays, and the months.</li>
+            <li>Particles opens は wa, と to, and the other main particles. Punctuation opens the marks. Tap one to insert it.</li>
             <li>Questions opens 何 what, 誰 who, どこ where, and the other question words. Tap one to insert it.</li>
+            <li>Adjectives opens easy い and な words. Tap a word, then tap a form such as くない, かった, じゃない, or でした.</li>
             <li>Press A when you need English letters.</li>
           </ul>
         </details>

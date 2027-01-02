@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { HIRAGANA_ROWS, KATAKANA_ROWS, PARTICLES, PUNCTUATION, QUESTION_WORDS, USEFUL_KANJI, kanaList } from "../js/chart.js";
+import { DATES, HIRAGANA_ROWS, KATAKANA_ROWS, PARTICLES, PRONOUNS, PUNCTUATION, QUESTION_WORDS, USEFUL_KANJI, kanaList } from "../js/chart.js";
 
 test("the kana charts are the 46 basic characters", () => {
   const hira = kanaList(HIRAGANA_ROWS);
@@ -50,5 +50,27 @@ test("question words cover who, what, where, when, why, and how", () => {
   assert.equal(words["いくら"], "ikura · how much money");
   assert.equal(words["どなた"], "donata · who, polite");
   assert.equal(words["どうやって"], "douyatte · how, method");
+  assert.equal(new Set(Object.keys(words)).size, Object.keys(words).length);
+});
+
+test("pronouns include watashi and watakushi", () => {
+  const words = Object.fromEntries(PRONOUNS.flatMap((group) => group.items));
+  assert.equal(words["私"], "watashi · I");
+  assert.equal(words["わたくし"], "watakushi · I, formal");
+  assert.equal(words["あなた"], "anata · you");
+  assert.equal(words["私たち"], "watashitachi · we");
+  assert.equal(new Set(Object.keys(words)).size, Object.keys(words).length);
+});
+
+test("dates include today, weekdays, and months", () => {
+  const words = Object.fromEntries(DATES.flatMap((group) => group.items));
+  assert.equal(words["今日"], "kyou · today");
+  assert.equal(words["明日"], "ashita · tomorrow");
+  assert.equal(words["昨日"], "kinou · yesterday");
+  assert.equal(words["月曜日"], "getsuyoubi · Monday");
+  assert.equal(words["日曜日"], "nichiyoubi · Sunday");
+  assert.equal(words["1月"], "ichigatsu · January");
+  assert.equal(words["4月"], "shigatsu · April");
+  assert.equal(words["12月"], "juunigatsu · December");
   assert.equal(new Set(Object.keys(words)).size, Object.keys(words).length);
 });

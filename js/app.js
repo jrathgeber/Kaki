@@ -1,7 +1,8 @@
 import { attachEditor } from "./editor.js";
 import { analyze, compose, defaultPicks } from "./dictionary.js";
 import { dayLabel, daysWithWriting, monthGrid, monthLabel, todayKey, writingsOnDay } from "./calendar.js";
-import { HIRAGANA_ROWS, KATAKANA_ROWS, PARTICLES, PUNCTUATION, QUESTION_WORDS, USEFUL_KANJI } from "./chart.js";
+import { I_ADJECTIVES, NA_ADJECTIVES, adjectiveForms, findAdjective, formNote } from "./adjectives.js";
+import { DATES, HIRAGANA_ROWS, KATAKANA_ROWS, PARTICLES, PRONOUNS, PUNCTUATION, QUESTION_WORDS, USEFUL_KANJI } from "./chart.js";
 import { convertAll } from "./romaji.js";
 import { applySuggestion, prepareSuggestions, restoreSuggestion, skipSuggestion } from "./feedback.js";
 import {
@@ -63,6 +64,7 @@ const state = {
   tone: "polite",
   script: "hira",
   chart: "kana",
+  adjectiveId: "ookii",
   viewYear: opened.getFullYear(),
   viewMonth: opened.getMonth(),
   selectedDay: todayKey(opened),
@@ -177,6 +179,9 @@ function syncControls() {
   $("punct-chart-button").setAttribute("aria-pressed", String(state.chart === "punct"));
   $("particle-chart-button").setAttribute("aria-pressed", String(state.chart === "particles"));
   $("question-chart-button").setAttribute("aria-pressed", String(state.chart === "questions"));
+  $("adjective-chart-button").setAttribute("aria-pressed", String(state.chart === "adjectives"));
+  $("pronoun-chart-button").setAttribute("aria-pressed", String(state.chart === "pronouns"));
+  $("date-chart-button").setAttribute("aria-pressed", String(state.chart === "dates"));
   renderChart();
 }
 
@@ -526,6 +531,68 @@ function renderMarkGroups(groups, note) {
   }
 }
 
+function adjectiveButton(item) {
+  return node("button", {
+    type: "button",
+    "data-adjective": item.id,
+    "aria-pressed": String(item.id === state.adjectiveId),
+    "aria-label": `${item.word}, ${item.reading}, ${item.gloss}`,
+  }, [
+    node("b", {}, item.word),
+    node("small", {}, `${item.reading} · ${item.gloss}`),
+  ]);
+}
+
+function renderAdjectives() {
+  const selected = findAdjective(state.adjectiveId) || I_ADJECTIVES[0];
+  state.adjectiveId = selected.id;
+  const body = $("script-chart-body");
+  body.append(node("p", { class: "chart-note" },
+    "Tap an adjective, then tap a form. い adjectives drop い: くない means not, かった means was. な adjectives keep the word: じゃない means not, でした means was."));
+  for (const [label, items] of [["い adjectives", I_ADJECTIVES], ["な adjectives", NA_ADJECTIVES]]) {
+    const grid = node("div", { class: "adj-grid" });
+    for (const item of items) grid.append(adjectiveButton(item));
+    body.append(node("section", { class: "kanji-group" }, [
+      node("h3", {}, label),
+      grid,
+    ]));
+  }
+  const picked = node("div", { class: "adj-picked" }, [
+    node("b", {}, selected.word),
+    node("span", {}, `${selected.reading} · ${selected.gloss}`),
+  ]);
+  body.append(picked);
+  const extra = formNote(selected);
+  if (extra) body.append(node("p", { class: "chart-note" }, extra));
+  const groups = [];
+  for (const form of adjectiveForms(selected)) {
+    let group = groups.find((item) => item.label === form.group);
+    if (!group) {
+      group = { label: form.group, items: [] };
+      groups.push(group);
+    }
+    group.items.push(form);
+  }
+  for (const group of groups) {
+    const grid = node("div", { class: "adj-form-grid" });
+    for (const form of group.items) {
+      grid.append(node("button", {
+        type: "button",
+        class: "adj-form",
+        "data-insert": form.value,
+        "aria-label": `${form.value}, ${form.label}`,
+      }, [
+        node("b", {}, form.value),
+        node("small", {}, form.label),
+      ]));
+    }
+    body.append(node("section", { class: "kanji-group" }, [
+      node("h3", {}, group.label),
+      grid,
+    ]));
+  }
+}
+
 function renderChart() {
   const host = $("script-chart");
   const panel = state.chart;
@@ -542,6 +609,9 @@ function renderChart() {
     punct: "Punctuation",
     particles: "Particles",
     questions: "Question words",
+    adjectives: "Adjectives",
+    pronouns: "Pronouns",
+    dates: "Dates",
   };
   $("script-chart-summary").textContent = titles[panel]
     || (kanaMode === "kata" ? "46 katakana" : "46 hiragana");
@@ -567,6 +637,24 @@ function renderChart() {
     renderMarkGroups(
       QUESTION_WORDS.map((group) => ({ ...group, wide: true })),
       "Tap a word to put it in your writing. 何 is said nani, and nan in 何時 nanji, what time. どなた is a polite who. いかが is a polite how.",
+    );
+    return;
+  }
+  if (panel === "adjectives") {
+    renderAdjectives();
+    return;
+  }
+  if (panel === "pronouns") {
+    renderMarkGroups(
+      PRONOUNS.map((group) => ({ ...group, wide: true })),
+      "Tap a word to put it in your writing. 私 is watashi, the usual I. わたくし is watakushi, a formal I.",
+    );
+    return;
+  }
+  if (panel === "dates") {
+    renderMarkGroups(
+      DATES.map((group) => ({ ...group, wide: true })),
+      "Tap a day or a month to put it in your writing. 今日 is kyou, 明日 is ashita, and 昨日 is kinou.",
     );
     return;
   }
@@ -1100,8 +1188,17 @@ function bind() {
   $("punct-chart-button").addEventListener("click", () => toggleChart("punct"));
   $("particle-chart-button").addEventListener("click", () => toggleChart("particles"));
   $("question-chart-button").addEventListener("click", () => toggleChart("questions"));
+  $("adjective-chart-button").addEventListener("click", () => toggleChart("adjectives"));
+  $("pronoun-chart-button").addEventListener("click", () => toggleChart("pronouns"));
+  $("date-chart-button").addEventListener("click", () => toggleChart("dates"));
   $("kanji-button").addEventListener("click", openPicker);
   $("script-chart").addEventListener("click", (event) => {
+    const pick = event.target.closest("[data-adjective]");
+    if (pick) {
+      state.adjectiveId = pick.dataset.adjective;
+      renderChart();
+      return;
+    }
     const insert = event.target.closest("[data-insert]");
     if (insert) insertMark(insert.dataset.insert);
   });

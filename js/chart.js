@@ -134,6 +134,121 @@ export const QUESTION_WORDS = [
   },
 ];
 
+/** Words for people in a beginner message. The gloss is the reading, then the meaning. */
+export const PRONOUNS = [
+  {
+    label: "I",
+    items: [
+      ["私", "watashi · I"],
+      ["わたくし", "watakushi · I, formal"],
+      ["僕", "boku · I, casual"],
+      ["俺", "ore · I, very casual"],
+      ["あたし", "atashi · I, casual"],
+    ],
+  },
+  {
+    label: "You",
+    items: [
+      ["あなた", "anata · you"],
+      ["君", "kimi · you, casual"],
+    ],
+  },
+  {
+    label: "Someone",
+    items: [
+      ["彼", "kare · he"],
+      ["彼女", "kanojo · she"],
+      ["この人", "kono hito · this person"],
+      ["その人", "sono hito · that person"],
+      ["あの人", "ano hito · that person"],
+    ],
+  },
+  {
+    label: "More than one",
+    items: [
+      ["私たち", "watashitachi · we"],
+      ["僕たち", "bokutachi · we, casual"],
+      ["あなたたち", "anatatachi · you all"],
+      ["彼ら", "karera · they"],
+      ["彼女たち", "kanojotachi · they, women"],
+    ],
+  },
+];
+
+/** Days, weekdays, and months for beginner messages. */
+export const DATES = [
+  {
+    label: "Today and nearby",
+    items: [
+      ["今日", "kyou · today"],
+      ["明日", "ashita · tomorrow"],
+      ["昨日", "kinou · yesterday"],
+      ["一昨日", "ototoi · day before yesterday"],
+      ["明後日", "asatte · day after tomorrow"],
+      ["今朝", "kesa · this morning"],
+      ["今夜", "kon'ya · tonight"],
+      ["今", "ima · now"],
+    ],
+  },
+  {
+    label: "Days of the week",
+    items: [
+      ["月曜日", "getsuyoubi · Monday"],
+      ["火曜日", "kayoubi · Tuesday"],
+      ["水曜日", "suiyoubi · Wednesday"],
+      ["木曜日", "mokuyoubi · Thursday"],
+      ["金曜日", "kinyoubi · Friday"],
+      ["土曜日", "doyoubi · Saturday"],
+      ["日曜日", "nichiyoubi · Sunday"],
+      ["平日", "heijitsu · weekday"],
+      ["週末", "shuumatsu · weekend"],
+      ["何曜日", "nanyoubi · what day"],
+    ],
+  },
+  {
+    label: "Months",
+    items: [
+      ["1月", "ichigatsu · January"],
+      ["2月", "nigatsu · February"],
+      ["3月", "sangatsu · March"],
+      ["4月", "shigatsu · April"],
+      ["5月", "gogatsu · May"],
+      ["6月", "rokugatsu · June"],
+      ["7月", "shichigatsu · July"],
+      ["8月", "hachigatsu · August"],
+      ["9月", "kugatsu · September"],
+      ["10月", "juugatsu · October"],
+      ["11月", "juuichigatsu · November"],
+      ["12月", "juunigatsu · December"],
+    ],
+  },
+  {
+    label: "Weeks, months, and years",
+    items: [
+      ["今週", "konshuu · this week"],
+      ["来週", "raishuu · next week"],
+      ["先週", "senshuu · last week"],
+      ["今月", "kongetsu · this month"],
+      ["来月", "raigetsu · next month"],
+      ["先月", "sengetsu · last month"],
+      ["今年", "kotoshi · this year"],
+      ["来年", "rainen · next year"],
+      ["去年", "kyonen · last year"],
+      ["毎日", "mainichi · every day"],
+      ["毎週", "maishuu · every week"],
+      ["毎月", "maitsuki · every month"],
+      ["毎年", "maitoshi · every year"],
+      ["朝", "asa · morning"],
+      ["昼", "hiru · noon"],
+      ["夜", "yoru · night"],
+      ["午前", "gozen · a.m."],
+      ["午後", "gogo · p.m."],
+      ["何日", "nannichi · what date"],
+      ["何月", "nangatsu · what month"],
+    ],
+  },
+];
+
 /** Beginner kanji for everyday messages. The gloss is the job of that character. */
 export const USEFUL_KANJI = [
   {

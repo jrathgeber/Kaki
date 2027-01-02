@@ -15,6 +15,9 @@
   --gold: #8a5a28;
   --gold-soft: #f6ecdc;
   --tide: #1d5c66;
+  --plum: #6a3d62;
+  --lake: #1f4e79;
+  --copper: #c2652a;
   --shadow: 0 18px 50px rgba(70, 48, 22, 0.08);
   --jp: "Noto Sans CJK JP", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
   --sans: Outfit, "Segoe UI", sans-serif;
@@ -287,7 +290,7 @@ legend {
 
 .pills, .modes { display: flex; flex-wrap: wrap; gap: 6px; }
 
-.pills button, .modes button, .kanji-button, .kanji-chart-button, .punct-chart-button, .particle-chart-button, .question-chart-button {
+.pills button, .modes button, .kanji-button, .kanji-chart-button, .punct-chart-button, .particle-chart-button, .question-chart-button, .adjective-chart-button, .pronoun-chart-button, .date-chart-button {
   border: 1px solid var(--line);
   background: #fff;
   border-radius: 999px;
@@ -310,13 +313,20 @@ legend {
 
 .toolbar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
   padding-top: 4px;
 }
 
-.modes button, .kanji-button, .kanji-chart-button, .punct-chart-button, .particle-chart-button, .question-chart-button {
+.toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.modes button, .kanji-button, .kanji-chart-button, .punct-chart-button, .particle-chart-button, .question-chart-button, .adjective-chart-button, .pronoun-chart-button, .date-chart-button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -324,13 +334,13 @@ legend {
   min-height: 44px;
 }
 
-.modes button b, .kanji-button b, .kanji-chart-button b, .punct-chart-button b, .particle-chart-button b, .question-chart-button b {
+.modes button b, .kanji-button b, .kanji-chart-button b, .punct-chart-button b, .particle-chart-button b, .question-chart-button b, .adjective-chart-button b, .pronoun-chart-button b, .date-chart-button b {
   font-family: var(--jp);
   font-size: 18px;
   font-weight: 600;
 }
 
-.modes button span, .kanji-button span, .kanji-chart-button span, .punct-chart-button span, .particle-chart-button span, .question-chart-button span { font-size: 13px; }
+.modes button span, .kanji-button span, .kanji-chart-button span, .punct-chart-button span, .particle-chart-button span, .question-chart-button span, .adjective-chart-button span, .pronoun-chart-button span, .date-chart-button span { font-size: 13px; }
 
 .modes button[aria-pressed="true"] {
   background: var(--indigo);
@@ -385,6 +395,36 @@ legend {
 
 .question-chart-button[aria-pressed="true"] {
   background: var(--tide);
+  color: #fffdf8;
+}
+
+.adjective-chart-button {
+  border-color: var(--plum);
+  color: var(--plum);
+}
+
+.adjective-chart-button[aria-pressed="true"] {
+  background: var(--plum);
+  color: #fffdf8;
+}
+
+.pronoun-chart-button {
+  border-color: var(--lake);
+  color: var(--lake);
+}
+
+.pronoun-chart-button[aria-pressed="true"] {
+  background: var(--lake);
+  color: #fffdf8;
+}
+
+.date-chart-button {
+  border-color: var(--copper);
+  color: var(--copper);
+}
+
+.date-chart-button[aria-pressed="true"] {
+  background: var(--copper);
   color: #fffdf8;
 }
 
@@ -496,6 +536,106 @@ legend {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
   gap: 6px;
+}
+
+.adj-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 6px;
+}
+
+.adj-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  background: #fbf7f0;
+  border-radius: 10px;
+  font-family: var(--jp);
+  line-height: 1.15;
+}
+
+.adj-grid b { font-size: 18px; font-weight: 600; }
+
+.adj-grid small {
+  font-family: var(--sans);
+  font-size: 11px;
+  color: var(--soft);
+}
+
+.adj-grid button:hover {
+  border-color: var(--plum);
+  background: #f8f1f6;
+}
+
+.adj-grid button[aria-pressed="true"] {
+  background: var(--plum);
+  border-color: var(--plum);
+  color: #fffdf8;
+}
+
+.adj-grid button[aria-pressed="true"] small { color: #f6e8f1; }
+
+.adj-picked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: baseline;
+  margin: 14px 0 0;
+}
+
+.adj-picked b {
+  font-family: var(--jp);
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.adj-picked span {
+  font-family: var(--sans);
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.adj-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 8px;
+}
+
+.adj-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 52px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 10px;
+  text-align: left;
+  font-family: var(--jp);
+  line-height: 1.2;
+}
+
+.adj-form b {
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.adj-form small {
+  font-family: var(--sans);
+  font-size: 11px;
+  color: var(--soft);
+}
+
+.adj-form:hover {
+  border-color: var(--plum);
+  background: #f8f1f6;
 }
 
 .script-status { margin: 8px 0 0; font-family: var(--jp); font-size: 14px; }
